@@ -178,12 +178,13 @@ def wait_setup_ready(json_input: dict[str, str]) -> None:
 
 
 def deploy_answer(json_input: dict[str, str]) -> None:
-    """Deploy answer.cfn.yaml unless SKIP_ANSWER_TESTS=True."""
+    """Deploy answer.cfn.yaml (or ANSWER_TEMPLATE_FILE) unless SKIP_ANSWER_TESTS=True."""
     if os.environ.get("SKIP_ANSWER_TESTS") == "True":
         pytest.skip("Skipping answer deployment because SKIP_ANSWER_TESTS=True")
 
+    template_file = os.environ.get("ANSWER_TEMPLATE_FILE", "answer.cfn.yaml").strip() or "answer.cfn.yaml"
     task_dir = Path(json_input["task_dir"])
-    body = render_cfn_template(task_dir, "answer.cfn.yaml", json_input)
+    body = render_cfn_template(task_dir, template_file, json_input)
     ok, reason = _deploy_stack(
         json_input["answer_stack_name"],
         body,
