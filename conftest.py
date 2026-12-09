@@ -44,10 +44,20 @@ def _build_task_session(task_dir: Path) -> dict[str, str]:
     session_file = task_dir / "session.json"
     raw_session = json.loads(session_file.read_text(encoding="utf-8"))
 
-    region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
-    sts = boto3.client("sts", region_name=region)
+    session = boto3.Session()
+    region = (
+        os.environ.get("AWS_REGION")
+        or os.environ.get("AWS_DEFAULT_REGION")
+        or session.region_name
+        or "us-east-1"
+    )
+    sts = session.client("sts", region_name=region)
     account_id = str(sts.get_caller_identity()["Account"])
-    lab_role_arn = f"arn:aws:iam::{account_id}:role/LabRole"
+    lab_role_arn = (
+        os.environ.get("LAB_ROLE_ARN")
+        or os.environ.get("AWS_GAME_ROLE_ARN")
+        or f"arn:aws:iam::{account_id}:role/LabRole"
+    )
 
     helpers = {
         "random_name": _random_name,
