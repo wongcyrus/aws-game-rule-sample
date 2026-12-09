@@ -7,3 +7,12 @@ Public sample repository showing the structure of stateful Python + CloudFormati
 - `conftest.py` — Session-cached `json_input` fixture rendering `session.json` variables via Jinja2 and reading AWS account context (`sts:GetCallerIdentity`).
 - `helper/aws_cfn_helper.py` — Self-contained CloudFormation `deploy_setup`, `wait_setup_ready`, `deploy_answer` (honoring `SKIP_ANSWER_TESTS=True`), and `delete_task_stacks`.
 - `tests/sample/001_sqs_queue_basic/` — Working SQS queue reference task.
+- `static_tests/test_cfn_static.py` — 100% offline static CloudFormation, portability, `session.json`, and Python AST validation suite.
+
+## Offline Static Validation
+
+Run local static CloudFormation & syntax checks without AWS credentials:
+
+```bash
+pytest static_tests -v
+```
