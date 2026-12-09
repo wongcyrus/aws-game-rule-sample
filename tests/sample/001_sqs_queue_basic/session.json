@@ -1,0 +1,5 @@
+{
+  "stack_name": "aws-game-{{random_name()}}-setup-{{random_number(100,999)}}",
+  "answer_stack_name": "aws-game-{{random_name()}}-answer-{{random_number(100,999)}}",
+  "queue_name": "aws-game-{{random_name()}}-{{random_number(100,999)}}"
+}
