@@ -34,6 +34,15 @@ _HARDCODED_AWS_ID_RE = re.compile(
 _HARDCODED_IAM_ROLE_ARN_RE = re.compile(r"arn:aws[a-z-]*:iam::[^\"'\s]*:role/", re.IGNORECASE)
 
 
+def _sample_jinja_func(match: re.Match[str]) -> str:
+    func_name = match.group(1).lower()
+    if any(tok in func_name for tok in ("number", "int", "port")):
+        return "123"
+    if any(tok in func_name for tok in ("hex", "uuid", "id")):
+        return "a1b2c3"
+    return "sample"
+
+
 def _dummy_context(session_data: dict[str, Any], raw_text: str) -> dict[str, str]:
     ctx: dict[str, str] = {
         "lab_role_arn": "arn:aws:iam::123456789012:role/LabRole",
@@ -42,12 +51,12 @@ def _dummy_context(session_data: dict[str, Any], raw_text: str) -> dict[str, str
     }
     for key, raw in session_data.items():
         if isinstance(raw, str):
-            rendered = _JINJA_FUNC_RE.sub(lambda m: f"sample-{key}-{m.group(1)}", raw)
-            ctx[key] = rendered.replace("{{", "").replace("}}", "") or f"sample-{key}"
+            rendered = _JINJA_FUNC_RE.sub(_sample_jinja_func, raw)
+            ctx[key] = rendered.replace("{{", "").replace("}}", "") or f"sample-{key[:20]}"
         else:
             ctx[key] = str(raw)
     for var_name in _JINJA_VAR_RE.findall(raw_text):
-        ctx.setdefault(var_name, f"sample-{var_name}")
+        ctx.setdefault(var_name, f"sample-{var_name[:20]}")
     return ctx
 
 
