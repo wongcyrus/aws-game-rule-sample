@@ -1,6 +1,15 @@
 # AWS Game Rule Sample
 
-Public reference repository showing the 11-file structure of pure-Python stateful CloudFormation AWS game tasks generated and verified by [`aws-game-rule-builder`](../aws-game-rule-builder).
+Public reference repository showing the stateful CloudFormation AWS game task structure (11 core files + optional `wrong_answer.cfn.yaml` near-miss check) generated and verified by [`aws-game-rule-builder`](https://github.com/wongcyrus/aws-game-rule-builder) for [`The-Legend-of-AWS-Warrior`](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior).
+
+## Related Repositories
+
+| Repository | Visibility | Role |
+| --- | --- | --- |
+| [`aws-game-rule-sample`](https://github.com/wongcyrus/aws-game-rule-sample) | Public | *(this repo)* Reference sample task pack & portable CFN pytest harness |
+| [`aws-game-rule-builder`](https://github.com/wongcyrus/aws-game-rule-builder) | Public | Strands Python multi-agent task generator & dual-account verifier |
+| [`The-Legend-of-AWS-Warrior`](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior) | Public | 3D Action RPG runtime, CDK infrastructure, Stateful Python 3.14 Grader, and Strands JS Voice Agent ([Part 5 Engineering Postmortem](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior/blob/main/docs/blog/PART5_STRANDS_LOOP_BUGS_AND_COST_LESSONS.md)) |
+| `aws-game-rule-private` | Private | Live generated private assignment tasks (`tests/game01/`) |
 
 ## Repository Structure
 
