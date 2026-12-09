@@ -10,7 +10,12 @@ Public reference repository showing the 11-file structure of pure-Python statefu
   - Execution role ARN: `LAB_ROLE_ARN` → `AWS_GAME_ROLE_ARN` → `arn:aws:iam::<account_id>:role/LabRole`
 - `helper/aws_cfn_helper.py` — Self-contained CloudFormation `deploy_setup`, `wait_setup_ready`, `deploy_answer` (skips when `SKIP_ANSWER_TESTS=True`), and `delete_task_stacks` passing `LabRoleArn` when declared.
 - `static_tests/test_cfn_static.py` — 100% offline pytest suite checking `session.json`, cross-account/cross-region portability, inline CFN size (<= 51,200 bytes), unused `Parameters`, multi-region `cfn-lint` (`us-east-1`, `us-west-2`), and Python AST.
-- `tests/sample/001_sqs_queue_basic/` — Reference SQS standard queue task (`setup` → `ready` → `answer` → `check` → `cleanup`).
+- `tests/sample/` — Public stateful AWS tasks (`setup` → `ready` → `answer` → `check` → `cleanup`):
+  - `001_sqs_queue_basic/` — SQS standard queue task
+  - `101_cloudwatch_alarms_beginner/` — CloudWatch Alarm beginner task (live-verified)
+  - `104_secretsmanager_beginner/` — Secrets Manager beginner task (live-verified)
+
+This repository is automatically downloaded and packaged as the built-in `sample` game asset by `The-Legend-of-AWS-Warrior` CDK (`npm run build -- --stateful`).
 
 ## Running Offline Static Validation (No AWS Credentials Required)
 

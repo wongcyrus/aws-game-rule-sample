@@ -41,6 +41,17 @@ def _build_task_session(task_dir: Path) -> dict[str, str]:
     if task_dir in _SESSION_CACHE:
         return _SESSION_CACHE[task_dir]
 
+    override_path_raw = os.environ.get("AWS_GAME_SESSION_JSON", "").strip()
+    if override_path_raw:
+        override_path = Path(override_path_raw)
+        if override_path.exists():
+            override_data = json.loads(override_path.read_text(encoding="utf-8"))
+            if isinstance(override_data, dict):
+                pre_rendered = {str(k): str(v) for k, v in override_data.items()}
+                pre_rendered["task_dir"] = str(task_dir)
+                _SESSION_CACHE[task_dir] = pre_rendered
+                return pre_rendered
+
     session_file = task_dir / "session.json"
     raw_session = json.loads(session_file.read_text(encoding="utf-8"))
 

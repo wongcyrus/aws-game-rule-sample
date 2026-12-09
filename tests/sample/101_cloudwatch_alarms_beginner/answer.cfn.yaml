@@ -1,0 +1,106 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CloudFormation template for CloudWatch Alarms with Custom Metrics challenge
+Parameters:
+  LabRoleArn:
+    Type: String
+    Description: ARN of the IAM role to use for Lambda function
+
+Resources:
+  # SNS Topic for alarm notifications
+  RegistrationAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: '{{sns_topic_name}}'
+
+  # Lambda function to publish custom metrics
+  RegistrationMetricPublisher:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: '{{lambda_function_name}}'
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !Ref LabRoleArn
+      Code:
+        ZipFile: |
+          import json
+          import os
+          import random
+          import boto3
+          import datetime
+
+          cloudwatch = boto3.client('cloudwatch')
+
+          def handler(event, context):
+              # Generate a random registration count between 1 and 10
+              registration_count = random.randint(1, 10)
+              
+              # Publish the custom metric to CloudWatch
+              response = cloudwatch.put_metric_data(
+                  Namespace='{{metric_namespace}}',
+                  MetricData=[{
+                      'MetricName': '{{metric_name}}',
+                      'Value': registration_count,
+                      'Unit': 'Count',
+                      'Timestamp': datetime.datetime.utcnow()
+                  }]
+              )
+              
+              print(f'Published metric: {{metric_name}} = {registration_count}')
+              
+              return {
+                  'statusCode': 200,
+                  'body': json.dumps({
+                      'message': 'Metric published successfully',
+                      'metric_name': '{{metric_name}}',
+                      'value': registration_count
+                  })
+              }
+      Timeout: 30
+      MemorySize: 128
+
+  # EventBridge rule to trigger Lambda every minute
+  RegistrationMetricSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: '{{lambda_function_name}}-schedule'
+      ScheduleExpression: 'rate(1 minute)'
+      State: 'ENABLED'
+      Targets:
+        - Id: 'LambdaFunction'
+          Arn: !GetAtt RegistrationMetricPublisher.Arn
+
+  # Permission for EventBridge to invoke Lambda
+  LambdaPermissionForEventBridge:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref RegistrationMetricPublisher
+      Action: 'lambda:InvokeFunction'
+      Principal: 'events.amazonaws.com'
+      SourceArn: !GetAtt RegistrationMetricSchedule.Arn
+
+  # CloudWatch Alarm
+  HighRegistrationCountAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: '{{alarm_name}}'
+      AlarmDescription: 'Alarm for high registration count'
+      MetricName: '{{metric_name}}'
+      Namespace: '{{metric_namespace}}'
+      Statistic: 'Sum'
+      Period: '{{period}}'
+      EvaluationPeriods: '{{evaluation_periods}}'
+      Threshold: '{{threshold}}'
+      ComparisonOperator: '{{comparison_operator}}'
+      AlarmActions:
+        - !Ref RegistrationAlertsTopic
+
+Outputs:
+  LambdaFunctionName:
+    Description: Name of the Lambda function that publishes custom metrics
+    Value: !Ref RegistrationMetricPublisher
+  SnsTopicName:
+    Description: Name of the SNS topic for alarm notifications
+    Value: !Ref RegistrationAlertsTopic
+  AlarmName:
+    Description: Name of the CloudWatch alarm
+    Value: !Ref HighRegistrationCountAlarm
