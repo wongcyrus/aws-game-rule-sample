@@ -10,7 +10,7 @@ You are building a serverless application that needs to securely store and retri
 
 ## Your Task
 
-Deploy a CloudFormation stack that creates the following resources.
+Create the following resources using any method (AWS Management Console, AWS CLI, SDK, or Infrastructure as Code).
 
 ### 1. AWS Secrets Manager Secret
 
@@ -31,7 +31,7 @@ Deploy a CloudFormation stack that creates the following resources.
 
 - The function **must be named exactly** `{{lambda_function_name}}`.
 - Runtime must be **Python 3.12** (`python3.12`).
-- The execution role **must** be the IAM role ARN supplied through a CloudFormation template parameter named `LabRoleArn` (declare this parameter in your template and reference it; do not hardcode any role ARN).
+- Use the existing **`LabRole`** IAM role in your account as the Lambda execution role (do not create a new IAM role).
 - The function **must** define an environment variable named `SECRET_NAME` whose value is the secret name `{{secret_name}}`, and the function code must read the secret name from this environment variable.
 - When invoked, the function must retrieve the secret value from Secrets Manager using the AWS SDK (boto3).
 
@@ -63,19 +63,18 @@ Example of a correct return value:
 
 ## Requirements
 
-- Use CloudFormation to create all resources.
-- The secret must be named using the `{{secret_name}}` variable.
-- The Lambda function must be named using the `{{lambda_function_name}}` variable.
-- Do not hardcode any AWS account IDs, regions, or resource IDs.
-- Ensure the solution works in any AWS region.
+- You can create the resources using any method (AWS Management Console, AWS CLI, SDK, or IaC).
+- The secret must be named exactly `{{secret_name}}`.
+- The Lambda function must be named exactly `{{lambda_function_name}}`.
+- The Lambda function must use the existing `LabRole` IAM execution role.
 
 ## Expected Outcome
 
-After deployment, invoking your Lambda function returns the database credentials stored in Secrets Manager exactly in the response format described above.
+After setup, invoking your Lambda function returns the database credentials stored in Secrets Manager exactly in the response format described above.
 
 ## Testing
 
-Once deployed, invoke your Lambda function to verify it retrieves the secret successfully and returns it as a top-level `secret` object.
+Once created, invoke your Lambda function to verify it retrieves the secret successfully and returns it as a top-level `secret` object.
 
 ## Notes
 

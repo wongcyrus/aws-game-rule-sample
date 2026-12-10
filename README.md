@@ -8,7 +8,7 @@ Public reference repository showing the stateful CloudFormation AWS game task st
 | --- | --- | --- |
 | [`aws-game-rule-sample`](https://github.com/wongcyrus/aws-game-rule-sample) | Public | *(this repo)* Reference sample task pack & portable CFN pytest harness |
 | [`aws-game-rule-builder`](https://github.com/wongcyrus/aws-game-rule-builder) | Public | Strands Python multi-agent task generator & dual-account verifier |
-| [`The-Legend-of-AWS-Warrior`](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior) | Public | 3D Action RPG runtime, CDK infrastructure, Stateful Python 3.14 Grader, and Strands JS Voice Agent ([Part 5 Engineering Postmortem](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior/blob/main/docs/blog/PART5_STRANDS_LOOP_BUGS_AND_COST_LESSONS.md)) |
+| [`The-Legend-of-AWS-Warrior`](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior) | Public | 3D Action RPG runtime, CDK infrastructure, Stateful Python 3.14 Grader, and Mission Feedback UI ([Part 6 — Autonomous AWS Game Rule Generation](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior/blob/main/docs/blog/PART6_AWS_GAME_RULE_GENERATION.md)) |
 | `aws-game-rule-private` | Private | Live generated private assignment tasks (`tests/game01/`) |
 
 ## Repository Structure
@@ -19,7 +19,7 @@ Public reference repository showing the stateful CloudFormation AWS game task st
   - Execution role ARN: `LAB_ROLE_ARN` → `AWS_GAME_ROLE_ARN` → `arn:aws:iam::<account_id>:role/LabRole`
 - `helper/aws_cfn_helper.py` — Self-contained CloudFormation `deploy_setup`, `wait_setup_ready`, `deploy_answer` (skips when `SKIP_ANSWER_TESTS=True`, supports `ANSWER_TEMPLATE_FILE` override such as `wrong_answer.cfn.yaml`), and `delete_task_stacks` passing `LabRoleArn` when declared.
 - `static_tests/test_cfn_static.py` — 100% offline pytest suite checking `session.json`, cross-account/cross-region portability, inline CFN size (<= 51,200 bytes), unused `Parameters`, multi-region `cfn-lint` (`us-east-1`, `us-west-2`), and Python AST.
-- `tests/sample/` — Public stateful AWS tasks (`setup` → `ready` → `answer` → `check` → `cleanup`):
+- `tests/sample/` — Public tool-agnostic stateful AWS tasks (`instruction.md` lets students solve via Console, CLI, SDK, CDK, Terraform, or CFN, while `setup.cfn.yaml` / `answer.cfn.yaml` act as automated setup and calibration harnesses):
   - `001_sqs_queue_basic/` — SQS standard queue task
   - `101_cloudwatch_alarms_beginner/` — CloudWatch Alarm beginner task (live-verified)
   - `104_secretsmanager_beginner/` — Secrets Manager beginner task (live-verified)

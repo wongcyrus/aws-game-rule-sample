@@ -13,8 +13,8 @@ You are a developer working on a web application. Your application needs to trac
 1. **Create an SNS topic** named `{{sns_topic_name}}` to receive alarm notifications.
 
 2. **Create a Lambda function** named `{{lambda_function_name}}` that publishes a custom metric to CloudWatch. The function must:
-   - Use the Python 3.12 runtime
-   - Use the `LabRoleArn` parameter for its IAM role
+   - Use the Python 3.12 runtime (`python3.12`)
+   - Use the existing `LabRole` IAM role as its execution role
    - Publish a metric named `{{metric_name}}` in the `{{metric_namespace}}` namespace
    - Increment the metric by a random value between 1 and 10 each time it runs
    - Be triggered every minute by an EventBridge rule (`rate(1 minute)`)
@@ -29,11 +29,10 @@ You are a developer working on a web application. Your application needs to trac
 
 ## Requirements
 
-- Use CloudFormation to create all resources
-- The Lambda function must use the Python 3.12 runtime
-- The Lambda function must use the `LabRoleArn` parameter for its IAM role
-- All resource names must be unique and follow AWS naming conventions
-- The solution must work in any AWS region
+- You can create the resources using any method (AWS Management Console, AWS CLI, SDK, or IaC)
+- The Lambda function must use the Python 3.12 runtime (`python3.12`)
+- The Lambda function must use the existing `LabRole` IAM role for its execution role
+- Ensure all resource names match the exact values specified above
 
 ## Expected Resources
 
