@@ -54,3 +54,5 @@ SKIP_ANSWER_TESTS=True pytest tests/sample/001_sqs_queue_basic -s -v
 # test_03_answer.py must PASS, test_05_check.py must FAIL, test_06_cleanup.py must PASS)
 ANSWER_TEMPLATE_FILE=wrong_answer.cfn.yaml pytest tests/sample/<task_id> -s -v
 ```
+
+For full end-to-end WebSocket grading verification across all three archetypes (`001` create, `002` modify, `003` debug—covering both unhappy-path failure + S3 error report + retry and happy-path completion), see `test_live_sample_pack_three_archetypes_happy_and_unhappy_paths` in [`The-Legend-of-AWS-Warrior/src/StatefulGrader/tests/test_live_ws_integration.py`](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior/blob/main/src/StatefulGrader/tests/test_live_ws_integration.py).
