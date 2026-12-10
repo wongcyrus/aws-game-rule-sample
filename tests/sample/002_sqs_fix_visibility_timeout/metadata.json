@@ -28,6 +28,7 @@
     "services": "cfn_fingerprint",
     "skills": "default",
     "verification": "default",
-    "updated_at": "2026-12-10T21:58:06Z"
+    "updated_at": "2026-12-10T22:13:06Z",
+    "content_sha256": "0a246c2f6c56308a"
   }
 }

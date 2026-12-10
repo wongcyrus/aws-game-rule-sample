@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "game": "sample",
-  "generated_at": "2026-12-10T21:58:06Z",
+  "generated_at": "2026-12-10T22:13:06Z",
   "total_tasks": 3,
   "summary": {
     "by_category": {
@@ -39,7 +39,8 @@
         "services": "cfn_fingerprint",
         "skills": "default",
         "verification": "default",
-        "updated_at": "2026-12-10T21:58:06Z"
+        "updated_at": "2026-12-10T22:13:06Z",
+        "content_sha256": "da1edc004f75da63"
       },
       "verification": {
         "source": "default",
@@ -67,7 +68,8 @@
         "services": "cfn_fingerprint",
         "skills": "default",
         "verification": "default",
-        "updated_at": "2026-12-10T21:58:06Z"
+        "updated_at": "2026-12-10T22:13:06Z",
+        "content_sha256": "0a246c2f6c56308a"
       },
       "verification": {
         "source": "default",
@@ -96,7 +98,8 @@
         "services": "cfn_fingerprint",
         "skills": "default",
         "verification": "default",
-        "updated_at": "2026-12-10T21:58:06Z"
+        "updated_at": "2026-12-10T22:13:06Z",
+        "content_sha256": "8c25589671739e0a"
       },
       "verification": {
         "source": "default",
