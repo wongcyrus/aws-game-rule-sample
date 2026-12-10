@@ -1,0 +1,8 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Answer SQS queue configuration with VisibilityTimeout fixed to 60 seconds
+Resources:
+  TargetQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: '{{queue_name}}'
+      VisibilityTimeout: 60

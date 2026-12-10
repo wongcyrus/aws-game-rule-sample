@@ -1,0 +1,9 @@
+{
+  "stack_name": "aws-game-{{random_name()}}-setup-{{random_number(100,999)}}",
+  "answer_stack_name": "aws-game-{{random_name()}}-answer-{{random_number(100,999)}}",
+  "answer_mode": "update_setup",
+  "task_type": "debug",
+  "table_name": "aws-game-orders-{{random_name()}}-{{random_number(100,999)}}",
+  "function_name": "aws-game-writer-{{random_name()}}-{{random_number(100,999)}}",
+  "challenge_order_id": "order-{{random_number(10000,99999)}}"
+}

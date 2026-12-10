@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Fixed Lambda environment variable pointing to target DynamoDB table
+Parameters:
+  LabRoleArn:
+    Type: String
+    Description: Existing AWS Academy LabRole ARN for Lambda execution
+Resources:
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: '{{table_name}}'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  OrderWriterFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: '{{function_name}}'
+      Runtime: python3.12
+      Handler: index.lambda_handler
+      Role: !Ref LabRoleArn
+      Timeout: 15
+      Environment:
+        Variables:
+          TABLE_NAME: '{{table_name}}'
+      Code:
+        ZipFile: |
+          import os
+          import boto3
+
+          dynamodb = boto3.client("dynamodb")
+
+          def lambda_handler(event, context):
+              table_name = os.environ["TABLE_NAME"]
+              order_id = str(event["order_id"])
+              status = str(event.get("status", "processed"))
+              dynamodb.put_item(
+                  TableName=table_name,
+                  Item={
+                      "id": {"S": order_id},
+                      "status": {"S": status},
+                  },
+              )
+              return {"statusCode": 200, "order_id": order_id, "table": table_name}

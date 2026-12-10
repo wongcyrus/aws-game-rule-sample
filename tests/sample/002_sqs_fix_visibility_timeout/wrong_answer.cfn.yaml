@@ -1,0 +1,8 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Near-miss wrong SQS queue configuration with VisibilityTimeout set to 30 seconds
+Resources:
+  TargetQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: '{{queue_name}}'
+      VisibilityTimeout: 30

@@ -1,0 +1,8 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Setup SQS queue with misconfigured VisibilityTimeout for modify challenge
+Resources:
+  TargetQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: '{{queue_name}}'
+      VisibilityTimeout: 10

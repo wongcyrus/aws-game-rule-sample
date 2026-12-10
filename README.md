@@ -17,12 +17,12 @@ Public reference repository showing the stateful CloudFormation AWS game task st
   - Region order: `AWS_REGION` → `AWS_DEFAULT_REGION` → AWS profile/session default → `us-east-1`
   - Account ID: `sts:GetCallerIdentity`
   - Execution role ARN: `LAB_ROLE_ARN` → `AWS_GAME_ROLE_ARN` → `arn:aws:iam::<account_id>:role/LabRole`
-- `helper/aws_cfn_helper.py` — Self-contained CloudFormation `deploy_setup`, `wait_setup_ready`, `deploy_answer` (skips when `SKIP_ANSWER_TESTS=True`, supports `ANSWER_TEMPLATE_FILE` override such as `wrong_answer.cfn.yaml`), and `delete_task_stacks` passing `LabRoleArn` when declared.
+- `helper/aws_cfn_helper.py` — Self-contained CloudFormation `deploy_setup`, `wait_setup_ready` (accepting `CREATE_COMPLETE` / `UPDATE_COMPLETE`), `deploy_answer` (skips when `SKIP_ANSWER_TESTS=True`, supports `ANSWER_TEMPLATE_FILE` override such as `wrong_answer.cfn.yaml`, and updates `stack_name` in-place via `_update_stack` when `answer_mode == "update_setup"`), and `delete_task_stacks` passing `LabRoleArn` and `LabInstanceProfileName` when declared.
 - `static_tests/test_cfn_static.py` — 100% offline pytest suite checking `session.json`, cross-account/cross-region portability, inline CFN size (<= 51,200 bytes), unused `Parameters`, multi-region `cfn-lint` (`us-east-1`, `us-west-2`), and Python AST.
 - `tests/sample/` — Public tool-agnostic stateful AWS tasks (`instruction.md` lets students solve via Console, CLI, SDK, CDK, Terraform, or CFN, while `setup.cfn.yaml` / `answer.cfn.yaml` act as automated setup and calibration harnesses):
-  - `001_sqs_queue_basic/` — SQS standard queue task
-  - `101_cloudwatch_alarms_beginner/` — CloudWatch Alarm beginner task (live-verified)
-  - `104_secretsmanager_beginner/` — Secrets Manager beginner task (live-verified)
+  - `001_sqs_queue_basic/` — **`create`** archetype: empty `setup.cfn.yaml`, create an SQS queue from scratch.
+  - `002_sqs_fix_visibility_timeout/` — **`modify`** archetype (`answer_mode: "update_setup"`): `setup.cfn.yaml` pre-creates an SQS queue with `VisibilityTimeout: 10`; `test_02_ready.py` checks readiness; student updates timeout to `60`.
+  - `003_lambda_dynamodb_debug/` — **`debug`** archetype (`answer_mode: "update_setup"`): `setup.cfn.yaml` pre-creates a DynamoDB table + Lambda writer with wrong `TABLE_NAME`; `test_02_ready.py` waits until both are active; student fixes `TABLE_NAME`; `test_04_challenge.py` invokes Lambda with a live order and `test_05_check.py` verifies it in DynamoDB (`ConsistentRead=True`).
 
 ## Integration with `The-Legend-of-AWS-Warrior` CDK
 
@@ -44,8 +44,8 @@ pytest static_tests -v
 ```bash
 # Full stateful pass (deploys, verifies live resource, deletes stacks)
 pytest tests/sample/001_sqs_queue_basic -s -v
-pytest tests/sample/101_cloudwatch_alarms_beginner -s -v
-pytest tests/sample/104_secretsmanager_beginner -s -v
+pytest tests/sample/002_sqs_fix_visibility_timeout -s -v
+pytest tests/sample/003_lambda_dynamodb_debug -s -v
 
 # Negative check (must skip test_03_answer.py and fail test_05_check.py)
 SKIP_ANSWER_TESTS=True pytest tests/sample/001_sqs_queue_basic -s -v
