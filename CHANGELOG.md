@@ -1,0 +1,18 @@
+# Changelog — `aws-game-rule-sample`
+
+All notable changes to the public 12-file stateful AWS sample mission pack and portable CloudFormation pytest harness are documented here.
+
+## [2026-12-10] — 3-Archetype Sample Pack (`create` / `modify` / `debug`), `update_setup` Helper & Tool-Agnostic Instructions
+
+### Added
+- **3-Archetype Beginner Sample Pack (`b8febc8`)**: Redesigned `tests/sample/` to demonstrate all three stateful mission archetypes:
+  - `001_sqs_queue_basic/` (`create`): empty `setup.cfn.yaml`, build an SQS standard queue from scratch.
+  - `002_sqs_fix_visibility_timeout/` (`modify`): non-empty `setup.cfn.yaml` (`VisibilityTimeout: 10`), `"answer_mode": "update_setup"`, student updates timeout to `60` (`wrong_answer.cfn.yaml` sets `30`).
+  - `003_lambda_dynamodb_debug/` (`debug`): non-empty `setup.cfn.yaml` (DynamoDB table + Lambda with `TABLE_NAME=wrong-table-name`), `test_02_ready.py` waiters, `"answer_mode": "update_setup"`, `test_04_challenge.py` live Lambda invocation, and `test_05_check.py` `ConsistentRead=True` DynamoDB check.
+- **In-Place CloudFormation Update Helper (`b8febc8`)**: Added `_update_stack()` (`"answer_mode": "update_setup"`) and `LabInstanceProfileName` parameter forwarding in `helper/aws_cfn_helper.py` (cleanly handling `"No updates are to be performed"`).
+- **Near-Miss Negative Testing Override (`e920138`, `f6532fc`)**: Added `ANSWER_TEMPLATE_FILE` support in `deploy_answer()` for `wrong_answer.cfn.yaml` negative proofs.
+- **Offline Static Validation Suite (`1ee4263`, `de79e4f`)**: Added `static_tests/test_cfn_static.py` using compact Jinja placeholders (`123`, `a1b2c3`, `sample`) to run schema, portability, multi-region `cfn-lint`, and AST checks with zero AWS credentials (`9 passed`).
+
+### Changed
+- **Tool-Agnostic Instructions (`91fa631`)**: Rewrote `instruction.md` files so students can solve missions via AWS Console, CLI, SDK, CDK, Terraform, or CloudFormation without requiring CloudFormation stacks or internal parameters.
+- **Live 3-Archetype E2E Documentation (`2fb7446`)**: Linked `test_live_sample_pack_three_archetypes_happy_and_unhappy_paths` in `README.md`.
