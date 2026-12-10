@@ -1,7 +1,9 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-reports/
+reports/*
+!reports/pack_verification_report_*.json
+!reports/pack_verification_report_*.md
 *.gen.yaml
 test_result.txt
 no_answer_test_result.txt

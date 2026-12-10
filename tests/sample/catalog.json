@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "game": "sample",
+  "generated_at": "2026-12-10T21:58:06Z",
+  "total_tasks": 3,
+  "summary": {
+    "by_category": {
+      "Databases": 1,
+      "Messaging & Event-Driven": 2
+    },
+    "by_archetype": {
+      "create": 1,
+      "debug": 1,
+      "modify": 1
+    },
+    "by_difficulty": {
+      "beginner": 3
+    }
+  },
+  "tasks": [
+    {
+      "title": "Create an Amazon SQS Standard Queue",
+      "category": "Messaging & Event-Driven",
+      "task_type": "create",
+      "difficulty": "beginner",
+      "estimated_minutes": 10,
+      "setup_seconds_estimate": 10,
+      "services": [
+        "sqs"
+      ],
+      "skills": [
+        "AWS SQS configuration"
+      ],
+      "schema_version": 1,
+      "task_id": "001_sqs_queue_basic",
+      "tags": [
+        "beginner",
+        "create",
+        "sqs"
+      ],
+      "provenance": {
+        "title": "instruction_md",
+        "category": "cfn_fingerprint",
+        "task_type": "cfn_fingerprint",
+        "difficulty": "default",
+        "estimated_minutes": "default",
+        "setup_seconds_estimate": "default",
+        "services": "cfn_fingerprint",
+        "skills": "default",
+        "verification": "default",
+        "updated_at": "2026-12-10T21:58:06Z"
+      }
+    },
+    {
+      "title": "Fix Amazon SQS Visibility Timeout",
+      "category": "Messaging & Event-Driven",
+      "task_type": "modify",
+      "difficulty": "beginner",
+      "estimated_minutes": 15,
+      "setup_seconds_estimate": 35,
+      "services": [
+        "sqs"
+      ],
+      "skills": [
+        "AWS SQS configuration"
+      ],
+      "schema_version": 1,
+      "task_id": "002_sqs_fix_visibility_timeout",
+      "tags": [
+        "beginner",
+        "modify",
+        "sqs"
+      ],
+      "provenance": {
+        "title": "instruction_md",
+        "category": "cfn_fingerprint",
+        "task_type": "cfn_fingerprint",
+        "difficulty": "default",
+        "estimated_minutes": "default",
+        "setup_seconds_estimate": "default",
+        "services": "cfn_fingerprint",
+        "skills": "default",
+        "verification": "default",
+        "updated_at": "2026-12-10T21:58:06Z"
+      }
+    },
+    {
+      "title": "Debug Lambda Writer to Amazon DynamoDB",
+      "category": "Databases",
+      "task_type": "debug",
+      "difficulty": "beginner",
+      "estimated_minutes": 15,
+      "setup_seconds_estimate": 35,
+      "services": [
+        "dynamodb",
+        "lambda"
+      ],
+      "skills": [
+        "AWS DYNAMODB configuration",
+        "AWS LAMBDA configuration"
+      ],
+      "schema_version": 1,
+      "task_id": "003_lambda_dynamodb_debug",
+      "tags": [
+        "beginner",
+        "debug",
+        "dynamodb",
+        "lambda"
+      ],
+      "provenance": {
+        "title": "instruction_md",
+        "category": "cfn_fingerprint",
+        "task_type": "cfn_fingerprint",
+        "difficulty": "default",
+        "estimated_minutes": "default",
+        "setup_seconds_estimate": "default",
+        "services": "cfn_fingerprint",
+        "skills": "default",
+        "verification": "default",
+        "updated_at": "2026-12-10T21:58:06Z"
+      }
+    }
+  ]
+}

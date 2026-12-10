@@ -1,0 +1,36 @@
+{
+  "title": "Debug Lambda Writer to Amazon DynamoDB",
+  "category": "Databases",
+  "task_type": "debug",
+  "difficulty": "beginner",
+  "estimated_minutes": 15,
+  "setup_seconds_estimate": 35,
+  "services": [
+    "dynamodb",
+    "lambda"
+  ],
+  "skills": [
+    "AWS DYNAMODB configuration",
+    "AWS LAMBDA configuration"
+  ],
+  "schema_version": 1,
+  "task_id": "003_lambda_dynamodb_debug",
+  "tags": [
+    "beginner",
+    "debug",
+    "dynamodb",
+    "lambda"
+  ],
+  "provenance": {
+    "title": "instruction_md",
+    "category": "cfn_fingerprint",
+    "task_type": "cfn_fingerprint",
+    "difficulty": "default",
+    "estimated_minutes": "default",
+    "setup_seconds_estimate": "default",
+    "services": "cfn_fingerprint",
+    "skills": "default",
+    "verification": "default",
+    "updated_at": "2026-12-10T21:58:06Z"
+  }
+}
