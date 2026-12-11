@@ -2,6 +2,13 @@
 
 All notable changes to the public 12-file stateful AWS sample mission pack and portable CloudFormation pytest harness are documented here.
 
+## [2026-12-11] — Measured Per-Phase Wait Estimates, Mandatory Metadata Static Gate & Idempotent `create` Cleanup
+
+### Added & Updated
+- **Mandatory Metadata Static Gate (`0289c0d`)**: Added `static_tests/test_metadata_static.py` enforcing valid `metadata.json` with measured `setup_seconds_estimate`, `check_seconds_estimate`, `check_fail_seconds_estimate`, and `cleanup_seconds_estimate` (`live_pytest_junit` provenance) on every task, expanding offline `pytest static_tests` to **13 passing tests**.
+- **Live 3-Mode Measured Wait Estimates (`f12fd8e`, `1b5aa01`)**: Certified all 3 sample tasks live across all 3 pytest modes (`full_answer`, `skip_answer`, `wrong_answer`) and populated `metadata.json`, `tests/sample/catalog.json`, and `reports/pack_verification_report_sample.*` (`001`: `1s`/`1s`/`66s`, `002`: `72s`/`1s`/`66s`, `003`: `34s`/`2s`/`19s`).
+- **Idempotent `create`-Task Cleanup (`137e907`)**: Updated `tests/sample/001_sqs_queue_basic/test_06_cleanup.py` to idempotently delete the student-created SQS queue via `boto3` after `delete_task_stacks(json_input)`.
+
 ## [2026-12-10] — 3-Archetype Sample Pack (`create` / `modify` / `debug`), `update_setup` Helper & Tool-Agnostic Instructions
 
 ### Added

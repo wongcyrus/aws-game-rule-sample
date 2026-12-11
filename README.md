@@ -1,6 +1,6 @@
 # AWS Game Rule Sample
 
-Public reference repository showing the stateful CloudFormation AWS game task structure (11 core files + optional `wrong_answer.cfn.yaml` near-miss check) generated and verified by [`aws-game-rule-builder`](https://github.com/wongcyrus/aws-game-rule-builder) for [`The-Legend-of-AWS-Warrior`](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior).
+Public reference repository showing the stateful CloudFormation AWS game task structure (12 core files including mandatory `wrong_answer.cfn.yaml` near-miss check + measured `metadata.json`) generated and verified by [`aws-game-rule-builder`](https://github.com/wongcyrus/aws-game-rule-builder) for [`The-Legend-of-AWS-Warrior`](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior).
 
 ## Related Repositories
 
@@ -8,7 +8,7 @@ Public reference repository showing the stateful CloudFormation AWS game task st
 | --- | --- | --- |
 | [`aws-game-rule-sample`](https://github.com/wongcyrus/aws-game-rule-sample) | Public | *(this repo)* Reference sample task pack & portable CFN pytest harness |
 | [`aws-game-rule-builder`](https://github.com/wongcyrus/aws-game-rule-builder) | Public | Strands Python multi-agent task generator & dual-account verifier |
-| [`The-Legend-of-AWS-Warrior`](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior) | Public | 3D Action RPG runtime, CDK infrastructure, Stateful Python 3.14 Grader, and Mission Feedback UI ([Part 6 — Autonomous AWS Game Rule Generation](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior/blob/main/docs/blog/PART6_AWS_GAME_RULE_GENERATION.md)) |
+| [`The-Legend-of-AWS-Warrior`](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior) | Public | 3D Action RPG runtime, CDK infrastructure, Native Python 3.14 Platform APIs & Stateful Grader, and Mission Feedback UI ([Part 7 — Autonomous AWS Mission Generation](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior/blob/main/docs/blog/PART7_AWS_GAME_RULE_GENERATION.md)) |
 | `aws-game-rule-private` | Private | Live generated private assignment tasks (`tests/game01/`) |
 
 ## Repository Structure
@@ -19,17 +19,20 @@ Public reference repository showing the stateful CloudFormation AWS game task st
   - Execution role ARN: `LAB_ROLE_ARN` → `AWS_GAME_ROLE_ARN` → `arn:aws:iam::<account_id>:role/LabRole`
 - `helper/aws_cfn_helper.py` — Self-contained CloudFormation `deploy_setup`, `wait_setup_ready` (accepting `CREATE_COMPLETE` / `UPDATE_COMPLETE`), `deploy_answer` (skips when `SKIP_ANSWER_TESTS=True`, supports `ANSWER_TEMPLATE_FILE` override such as `wrong_answer.cfn.yaml`, and updates `stack_name` in-place via `_update_stack` when `answer_mode == "update_setup"`), and `delete_task_stacks` passing `LabRoleArn` and `LabInstanceProfileName` when declared.
 - `static_tests/test_cfn_static.py` — 100% offline pytest suite checking `session.json`, cross-account/cross-region portability, inline CFN size (<= 51,200 bytes), unused `Parameters`, multi-region `cfn-lint` (`us-east-1`, `us-west-2`), and Python AST.
-- `tests/sample/` — Public tool-agnostic stateful AWS tasks (`instruction.md` lets students solve via Console, CLI, SDK, CDK, Terraform, or CFN, while `setup.cfn.yaml` / `answer.cfn.yaml` act as automated setup and calibration harnesses):
-  - `001_sqs_queue_basic/` — **`create`** archetype: empty `setup.cfn.yaml`, create an SQS queue from scratch.
-  - `002_sqs_fix_visibility_timeout/` — **`modify`** archetype (`answer_mode: "update_setup"`): `setup.cfn.yaml` pre-creates an SQS queue with `VisibilityTimeout: 10`; `test_02_ready.py` checks readiness; student updates timeout to `60`.
-  - `003_lambda_dynamodb_debug/` — **`debug`** archetype (`answer_mode: "update_setup"`): `setup.cfn.yaml` pre-creates a DynamoDB table + Lambda writer with wrong `TABLE_NAME`; `test_02_ready.py` waits until both are active; student fixes `TABLE_NAME`; `test_04_challenge.py` invokes Lambda with a live order and `test_05_check.py` verifies it in DynamoDB (`ConsistentRead=True`).
+- `static_tests/test_metadata_static.py` — 100% offline metadata gate enforcing that every task directory under `tests/sample/` ships a valid `metadata.json` with non-empty `title`/`difficulty`, integer `estimated_minutes >= 1`, integer per-phase wait estimates (`setup_seconds_estimate`, `check_seconds_estimate`, `check_fail_seconds_estimate`, `cleanup_seconds_estimate` >= 0), and `live_pytest_junit` provenance (**13 offline static tests total** across both static modules).
+- `tests/sample/` — Public tool-agnostic stateful AWS tasks (`instruction.md` lets students solve via Console, CLI, SDK, CDK, Terraform, or CFN, while `setup.cfn.yaml` / `answer.cfn.yaml` act as automated setup and calibration harnesses), complete with live 3-mode JUnit XML measured wait-time estimates (`metadata.json` + `catalog.json`):
+
+| Task Directory | Archetype | Live Measured Wait Estimates (`Setup` / `Check` / `Cleanup`) | Scenario |
+| --- | --- | --- | --- |
+| `001_sqs_queue_basic/` | **`create`** | `1s` / `1s` *(fail `1s`)* / `66s` | Empty `setup.cfn.yaml`; student builds a standard SQS queue from scratch; `test_06_cleanup.py` idempotently deletes student-created queue. |
+| `002_sqs_fix_visibility_timeout/` | **`modify`** (`update_setup`) | `72s` / `1s` *(fail `1s`)* / `66s` | `setup.cfn.yaml` pre-creates an SQS queue with `VisibilityTimeout: 10`; `test_02_ready.py` checks readiness; student updates timeout to `60`. |
+| `003_lambda_dynamodb_debug/` | **`debug`** (`update_setup`) | `34s` / `2s` *(fail `2s`)* / `19s` | `setup.cfn.yaml` pre-creates a DynamoDB table + Lambda writer with wrong `TABLE_NAME`; student fixes `TABLE_NAME`; `test_04_challenge.py` invokes Lambda with a live order and `test_05_check.py` verifies it in DynamoDB (`ConsistentRead=True`). |
 
 ## Integration with `The-Legend-of-AWS-Warrior` CDK
 
-When deploying `The-Legend-of-AWS-Warrior` with stateful Python grading (`npm run build -- --stateful` and `cdk deploy -c stateful=true`):
+When deploying `The-Legend-of-AWS-Warrior` (`cd cdk && npm run build && npm run deploy`):
 - CDK automatically downloads this repository as a GitHub zip (`https://github.com/wongcyrus/aws-game-rule-sample/archive/main.zip`; override via `SAMPLE_RULES_REPO`, `SAMPLE_RULES_REF`, `SAMPLE_RULES_URL`, or `--sample-dir=/local/path`).
-- Packages only `conftest.py`, `helper/`, and `tests/sample/` into `s3://<GameSourceBucket>/sources/sample.zip` (`prune: false`).
-- Idempotently seeds `GameSourceTable` (`sample`) and `GraderConfigTable` (`PYTHON_SOURCE#sample`, `BACKEND#csharp`, `BACKEND#python`).
+- Fail-fast validates every task's `metadata.json` (`validateRulePackMetadata` in `cdk/lib/warrior-stack.ts` and `validate_pack_metadata` in `upload_game_source.py`), packages `conftest.py`, `helper/`, and `tests/sample/` into `s3://<GameSourceBucket>/sources/sample.zip` (`prune: false`), and idempotently seeds `GameSourceTable` (`sample`) and `GraderConfigTable` (`PYTHON_SOURCE#sample`, `BACKEND#python`).
 - Opt out on exam/private-only stacks with `--no-sample` and `-c deploySample=false`.
 
 ## Running Offline Static Validation (No AWS Credentials Required)
