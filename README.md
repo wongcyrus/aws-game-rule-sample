@@ -1,5 +1,7 @@
 # AWS Game Rule Sample
 
+[![THE LEGEND OF AWS Warrior — Hands-On AWS Lab & Auto-Grading Demo](https://img.youtube.com/vi/WotO9UelefM/maxresdefault.jpg)](https://youtu.be/WotO9UelefM)
+
 Public reference repository showing the stateful CloudFormation AWS game task structure (12 core files including mandatory `wrong_answer.cfn.yaml` near-miss check + measured `metadata.json`) generated and verified by [`aws-game-rule-builder`](https://github.com/wongcyrus/aws-game-rule-builder) for [`The-Legend-of-AWS-Warrior`](https://github.com/wongcyrus/The-Legend-of-AWS-Warrior).
 
 ## Related Repositories
