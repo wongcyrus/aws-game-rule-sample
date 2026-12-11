@@ -28,9 +28,15 @@
     "services": "cfn_fingerprint",
     "skills": "default",
     "verification": "live_pytest_junit",
-    "updated_at": "2026-12-11T00:10:25Z",
-    "content_sha256": "da1edc004f75da63",
-    "live_verified_sha256": "da1edc004f75da63"
+    "updated_at": "2026-12-11T12:31:54Z",
+    "content_sha256": "a3e5272092f04f23",
+    "live_verified_sha256": "a3e5272092f04f23",
+    "check_seconds_estimate": "live_pytest_junit",
+    "check_fail_seconds_estimate": "live_pytest_junit",
+    "cleanup_seconds_estimate": "live_pytest_junit"
   },
-  "verified_at": "2026-12-10T23:58:12Z"
+  "verified_at": "2026-12-11T12:31:54Z",
+  "check_seconds_estimate": 1,
+  "check_fail_seconds_estimate": 1,
+  "cleanup_seconds_estimate": 66
 }

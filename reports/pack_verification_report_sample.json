@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "game": "sample",
-  "generated_at": "2026-12-11T00:10:25Z",
+  "generated_at": "2026-12-11T12:31:54Z",
   "total_tasks": 3,
   "summary": {
     "by_category": {
@@ -26,6 +26,9 @@
       "difficulty": "beginner",
       "estimated_minutes": 10,
       "setup_seconds_estimate": 1,
+      "check_seconds_estimate": 1,
+      "check_fail_seconds_estimate": 1,
+      "cleanup_seconds_estimate": 66,
       "services": [
         "sqs"
       ],
@@ -39,27 +42,33 @@
         "services": "cfn_fingerprint",
         "skills": "default",
         "verification": "live_pytest_junit",
-        "updated_at": "2026-12-11T00:10:25Z",
-        "content_sha256": "da1edc004f75da63",
-        "live_verified_sha256": "da1edc004f75da63"
+        "updated_at": "2026-12-11T12:31:54Z",
+        "content_sha256": "a3e5272092f04f23",
+        "live_verified_sha256": "a3e5272092f04f23",
+        "check_seconds_estimate": "live_pytest_junit",
+        "check_fail_seconds_estimate": "live_pytest_junit",
+        "cleanup_seconds_estimate": "live_pytest_junit"
       },
       "verification": {
         "source": "live_pytest_junit",
-        "verified_at": "2026-12-10T23:58:12Z",
+        "verified_at": "2026-12-11T12:31:54Z",
         "answer_passed": true,
         "skip_answer_check_failed": true,
         "wrong_answer_check_failed": null,
         "certified": true,
         "setup_seconds_estimate": 1,
+        "check_seconds_estimate": 1,
+        "check_fail_seconds_estimate": 1,
+        "cleanup_seconds_estimate": 66,
         "phase_durations_seconds": {
-          "test_setup": 0.68,
-          "test_ready": 0.0,
-          "test_answer": 64.49,
-          "test_check": 0.74,
-          "test_cleanup": 65.51
+          "test_01_setup": 0.66,
+          "test_02_ready": 0.0,
+          "test_03_answer": 68.93,
+          "test_05_check": 0.68,
+          "test_06_cleanup": 66.08
         },
-        "answer_total_seconds": 131.43,
-        "skip_answer_total_seconds": 3.13,
+        "answer_total_seconds": 137.08,
+        "skip_answer_total_seconds": 4.98,
         "wrong_answer_total_seconds": null
       }
     },
@@ -70,7 +79,10 @@
       "task_type": "modify",
       "difficulty": "beginner",
       "estimated_minutes": 15,
-      "setup_seconds_estimate": 67,
+      "setup_seconds_estimate": 72,
+      "check_seconds_estimate": 1,
+      "check_fail_seconds_estimate": 1,
+      "cleanup_seconds_estimate": 66,
       "services": [
         "sqs"
       ],
@@ -84,28 +96,34 @@
         "services": "cfn_fingerprint",
         "skills": "default",
         "verification": "live_pytest_junit",
-        "updated_at": "2026-12-11T00:10:25Z",
+        "updated_at": "2026-12-11T12:31:54Z",
         "content_sha256": "0a246c2f6c56308a",
-        "live_verified_sha256": "0a246c2f6c56308a"
+        "live_verified_sha256": "0a246c2f6c56308a",
+        "check_seconds_estimate": "live_pytest_junit",
+        "check_fail_seconds_estimate": "live_pytest_junit",
+        "cleanup_seconds_estimate": "live_pytest_junit"
       },
       "verification": {
         "source": "live_pytest_junit",
-        "verified_at": "2026-12-11T00:07:24Z",
+        "verified_at": "2026-12-11T12:31:54Z",
         "answer_passed": true,
         "skip_answer_check_failed": true,
         "wrong_answer_check_failed": true,
         "certified": true,
-        "setup_seconds_estimate": 67,
+        "setup_seconds_estimate": 72,
+        "check_seconds_estimate": 1,
+        "check_fail_seconds_estimate": 1,
+        "cleanup_seconds_estimate": 66,
         "phase_durations_seconds": {
-          "test_setup": 65.28,
-          "test_ready": 1.39,
-          "test_answer": 64.64,
-          "test_check": 0.9,
-          "test_cleanup": 65.51
+          "test_01_setup": 69.47,
+          "test_02_ready": 1.29,
+          "test_03_answer": 64.67,
+          "test_05_check": 0.83,
+          "test_06_cleanup": 65.72
         },
-        "answer_total_seconds": 197.72,
-        "skip_answer_total_seconds": 133.2,
-        "wrong_answer_total_seconds": 198.1
+        "answer_total_seconds": 202.7,
+        "skip_answer_total_seconds": 138.83,
+        "wrong_answer_total_seconds": 207.8
       }
     },
     {
@@ -115,7 +133,10 @@
       "task_type": "debug",
       "difficulty": "beginner",
       "estimated_minutes": 15,
-      "setup_seconds_estimate": 21,
+      "setup_seconds_estimate": 34,
+      "check_seconds_estimate": 2,
+      "check_fail_seconds_estimate": 2,
+      "cleanup_seconds_estimate": 19,
       "services": [
         "dynamodb",
         "lambda"
@@ -130,42 +151,36 @@
         "services": "cfn_fingerprint",
         "skills": "default",
         "verification": "live_pytest_junit",
-        "updated_at": "2026-12-11T00:10:25Z",
+        "updated_at": "2026-12-11T12:31:54Z",
         "content_sha256": "8c25589671739e0a",
-        "live_verified_sha256": "8c25589671739e0a"
+        "live_verified_sha256": "8c25589671739e0a",
+        "check_seconds_estimate": "live_pytest_junit",
+        "check_fail_seconds_estimate": "live_pytest_junit",
+        "cleanup_seconds_estimate": "live_pytest_junit"
       },
       "verification": {
         "source": "live_pytest_junit",
-        "verified_at": "2026-12-11T00:10:25Z",
+        "verified_at": "2026-12-11T12:31:54Z",
         "answer_passed": true,
         "skip_answer_check_failed": true,
         "wrong_answer_check_failed": true,
         "certified": true,
-        "setup_seconds_estimate": 21,
+        "setup_seconds_estimate": 34,
+        "check_seconds_estimate": 2,
+        "check_fail_seconds_estimate": 2,
+        "cleanup_seconds_estimate": 19,
         "phase_durations_seconds": {
-          "test_setup": 18.79,
-          "test_ready": 2.14,
-          "test_answer": 18.06,
-          "test_challenge": 1.67,
-          "test_check": 0.72,
-          "test_cleanup": 19.0
+          "test_01_setup": 18.75,
+          "test_02_ready": 2.19,
+          "test_03_answer": 18.2,
+          "test_04_challenge": 1.53,
+          "test_05_check": 0.75,
+          "test_06_cleanup": 18.98
         },
-        "answer_total_seconds": 60.38,
-        "skip_answer_total_seconds": 41.86,
-        "wrong_answer_total_seconds": 68.68
+        "answer_total_seconds": 61.11,
+        "skip_answer_total_seconds": 56.27,
+        "wrong_answer_total_seconds": 65.89
       }
     }
-  ],
-  "live_run": {
-    "mode": "incremental",
-    "ran": 0,
-    "skipped_cached": 3,
-    "certified": 0,
-    "failed": 0,
-    "reasons": {
-      "001_sqs_queue_basic": "cached",
-      "002_sqs_fix_visibility_timeout": "cached",
-      "003_lambda_dynamodb_debug": "cached"
-    }
-  }
+  ]
 }

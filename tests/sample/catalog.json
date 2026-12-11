@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "game": "sample",
-  "generated_at": "2026-12-11T00:10:25Z",
+  "generated_at": "2026-12-11T12:31:54Z",
   "total_tasks": 3,
   "summary": {
     "by_category": {
@@ -48,11 +48,17 @@
         "services": "cfn_fingerprint",
         "skills": "default",
         "verification": "live_pytest_junit",
-        "updated_at": "2026-12-11T00:10:25Z",
-        "content_sha256": "da1edc004f75da63",
-        "live_verified_sha256": "da1edc004f75da63"
+        "updated_at": "2026-12-11T12:31:54Z",
+        "content_sha256": "a3e5272092f04f23",
+        "live_verified_sha256": "a3e5272092f04f23",
+        "check_seconds_estimate": "live_pytest_junit",
+        "check_fail_seconds_estimate": "live_pytest_junit",
+        "cleanup_seconds_estimate": "live_pytest_junit"
       },
-      "verified_at": "2026-12-10T23:58:12Z"
+      "verified_at": "2026-12-11T12:31:54Z",
+      "check_seconds_estimate": 1,
+      "check_fail_seconds_estimate": 1,
+      "cleanup_seconds_estimate": 66
     },
     {
       "title": "Fix Amazon SQS Visibility Timeout",
@@ -60,7 +66,7 @@
       "task_type": "modify",
       "difficulty": "beginner",
       "estimated_minutes": 15,
-      "setup_seconds_estimate": 67,
+      "setup_seconds_estimate": 72,
       "services": [
         "sqs"
       ],
@@ -84,11 +90,17 @@
         "services": "cfn_fingerprint",
         "skills": "default",
         "verification": "live_pytest_junit",
-        "updated_at": "2026-12-11T00:10:25Z",
+        "updated_at": "2026-12-11T12:31:54Z",
         "content_sha256": "0a246c2f6c56308a",
-        "live_verified_sha256": "0a246c2f6c56308a"
+        "live_verified_sha256": "0a246c2f6c56308a",
+        "check_seconds_estimate": "live_pytest_junit",
+        "check_fail_seconds_estimate": "live_pytest_junit",
+        "cleanup_seconds_estimate": "live_pytest_junit"
       },
-      "verified_at": "2026-12-11T00:07:24Z"
+      "verified_at": "2026-12-11T12:31:54Z",
+      "check_seconds_estimate": 1,
+      "check_fail_seconds_estimate": 1,
+      "cleanup_seconds_estimate": 66
     },
     {
       "title": "Debug Lambda Writer to Amazon DynamoDB",
@@ -96,7 +108,7 @@
       "task_type": "debug",
       "difficulty": "beginner",
       "estimated_minutes": 15,
-      "setup_seconds_estimate": 21,
+      "setup_seconds_estimate": 34,
       "services": [
         "dynamodb",
         "lambda"
@@ -123,23 +135,17 @@
         "services": "cfn_fingerprint",
         "skills": "default",
         "verification": "live_pytest_junit",
-        "updated_at": "2026-12-11T00:10:25Z",
+        "updated_at": "2026-12-11T12:31:54Z",
         "content_sha256": "8c25589671739e0a",
-        "live_verified_sha256": "8c25589671739e0a"
+        "live_verified_sha256": "8c25589671739e0a",
+        "check_seconds_estimate": "live_pytest_junit",
+        "check_fail_seconds_estimate": "live_pytest_junit",
+        "cleanup_seconds_estimate": "live_pytest_junit"
       },
-      "verified_at": "2026-12-11T00:10:25Z"
+      "verified_at": "2026-12-11T12:31:54Z",
+      "check_seconds_estimate": 2,
+      "check_fail_seconds_estimate": 2,
+      "cleanup_seconds_estimate": 19
     }
-  ],
-  "live_run": {
-    "mode": "incremental",
-    "ran": 0,
-    "skipped_cached": 3,
-    "certified": 0,
-    "failed": 0,
-    "reasons": {
-      "001_sqs_queue_basic": "cached",
-      "002_sqs_fix_visibility_timeout": "cached",
-      "003_lambda_dynamodb_debug": "cached"
-    }
-  }
+  ]
 }

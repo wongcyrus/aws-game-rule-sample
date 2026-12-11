@@ -4,7 +4,7 @@
   "task_type": "modify",
   "difficulty": "beginner",
   "estimated_minutes": 15,
-  "setup_seconds_estimate": 67,
+  "setup_seconds_estimate": 72,
   "services": [
     "sqs"
   ],
@@ -28,9 +28,15 @@
     "services": "cfn_fingerprint",
     "skills": "default",
     "verification": "live_pytest_junit",
-    "updated_at": "2026-12-11T00:10:25Z",
+    "updated_at": "2026-12-11T12:31:54Z",
     "content_sha256": "0a246c2f6c56308a",
-    "live_verified_sha256": "0a246c2f6c56308a"
+    "live_verified_sha256": "0a246c2f6c56308a",
+    "check_seconds_estimate": "live_pytest_junit",
+    "check_fail_seconds_estimate": "live_pytest_junit",
+    "cleanup_seconds_estimate": "live_pytest_junit"
   },
-  "verified_at": "2026-12-11T00:07:24Z"
+  "verified_at": "2026-12-11T12:31:54Z",
+  "check_seconds_estimate": 1,
+  "check_fail_seconds_estimate": 1,
+  "cleanup_seconds_estimate": 66
 }
