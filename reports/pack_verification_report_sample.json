@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "game": "sample",
-  "generated_at": "2026-12-10T22:13:06Z",
+  "generated_at": "2026-12-11T00:10:25Z",
   "total_tasks": 3,
   "summary": {
     "by_category": {
@@ -25,7 +25,7 @@
       "task_type": "create",
       "difficulty": "beginner",
       "estimated_minutes": 10,
-      "setup_seconds_estimate": 10,
+      "setup_seconds_estimate": 1,
       "services": [
         "sqs"
       ],
@@ -35,16 +35,32 @@
         "task_type": "cfn_fingerprint",
         "difficulty": "default",
         "estimated_minutes": "default",
-        "setup_seconds_estimate": "default",
+        "setup_seconds_estimate": "live_pytest_junit",
         "services": "cfn_fingerprint",
         "skills": "default",
-        "verification": "default",
-        "updated_at": "2026-12-10T22:13:06Z",
-        "content_sha256": "da1edc004f75da63"
+        "verification": "live_pytest_junit",
+        "updated_at": "2026-12-11T00:10:25Z",
+        "content_sha256": "da1edc004f75da63",
+        "live_verified_sha256": "da1edc004f75da63"
       },
       "verification": {
-        "source": "default",
-        "certified": null
+        "source": "live_pytest_junit",
+        "verified_at": "2026-12-10T23:58:12Z",
+        "answer_passed": true,
+        "skip_answer_check_failed": true,
+        "wrong_answer_check_failed": null,
+        "certified": true,
+        "setup_seconds_estimate": 1,
+        "phase_durations_seconds": {
+          "test_setup": 0.68,
+          "test_ready": 0.0,
+          "test_answer": 64.49,
+          "test_check": 0.74,
+          "test_cleanup": 65.51
+        },
+        "answer_total_seconds": 131.43,
+        "skip_answer_total_seconds": 3.13,
+        "wrong_answer_total_seconds": null
       }
     },
     {
@@ -54,7 +70,7 @@
       "task_type": "modify",
       "difficulty": "beginner",
       "estimated_minutes": 15,
-      "setup_seconds_estimate": 35,
+      "setup_seconds_estimate": 67,
       "services": [
         "sqs"
       ],
@@ -64,16 +80,32 @@
         "task_type": "cfn_fingerprint",
         "difficulty": "default",
         "estimated_minutes": "default",
-        "setup_seconds_estimate": "default",
+        "setup_seconds_estimate": "live_pytest_junit",
         "services": "cfn_fingerprint",
         "skills": "default",
-        "verification": "default",
-        "updated_at": "2026-12-10T22:13:06Z",
-        "content_sha256": "0a246c2f6c56308a"
+        "verification": "live_pytest_junit",
+        "updated_at": "2026-12-11T00:10:25Z",
+        "content_sha256": "0a246c2f6c56308a",
+        "live_verified_sha256": "0a246c2f6c56308a"
       },
       "verification": {
-        "source": "default",
-        "certified": null
+        "source": "live_pytest_junit",
+        "verified_at": "2026-12-11T00:07:24Z",
+        "answer_passed": true,
+        "skip_answer_check_failed": true,
+        "wrong_answer_check_failed": true,
+        "certified": true,
+        "setup_seconds_estimate": 67,
+        "phase_durations_seconds": {
+          "test_setup": 65.28,
+          "test_ready": 1.39,
+          "test_answer": 64.64,
+          "test_check": 0.9,
+          "test_cleanup": 65.51
+        },
+        "answer_total_seconds": 197.72,
+        "skip_answer_total_seconds": 133.2,
+        "wrong_answer_total_seconds": 198.1
       }
     },
     {
@@ -83,7 +115,7 @@
       "task_type": "debug",
       "difficulty": "beginner",
       "estimated_minutes": 15,
-      "setup_seconds_estimate": 35,
+      "setup_seconds_estimate": 21,
       "services": [
         "dynamodb",
         "lambda"
@@ -94,17 +126,46 @@
         "task_type": "cfn_fingerprint",
         "difficulty": "default",
         "estimated_minutes": "default",
-        "setup_seconds_estimate": "default",
+        "setup_seconds_estimate": "live_pytest_junit",
         "services": "cfn_fingerprint",
         "skills": "default",
-        "verification": "default",
-        "updated_at": "2026-12-10T22:13:06Z",
-        "content_sha256": "8c25589671739e0a"
+        "verification": "live_pytest_junit",
+        "updated_at": "2026-12-11T00:10:25Z",
+        "content_sha256": "8c25589671739e0a",
+        "live_verified_sha256": "8c25589671739e0a"
       },
       "verification": {
-        "source": "default",
-        "certified": null
+        "source": "live_pytest_junit",
+        "verified_at": "2026-12-11T00:10:25Z",
+        "answer_passed": true,
+        "skip_answer_check_failed": true,
+        "wrong_answer_check_failed": true,
+        "certified": true,
+        "setup_seconds_estimate": 21,
+        "phase_durations_seconds": {
+          "test_setup": 18.79,
+          "test_ready": 2.14,
+          "test_answer": 18.06,
+          "test_challenge": 1.67,
+          "test_check": 0.72,
+          "test_cleanup": 19.0
+        },
+        "answer_total_seconds": 60.38,
+        "skip_answer_total_seconds": 41.86,
+        "wrong_answer_total_seconds": 68.68
       }
     }
-  ]
+  ],
+  "live_run": {
+    "mode": "incremental",
+    "ran": 0,
+    "skipped_cached": 3,
+    "certified": 0,
+    "failed": 0,
+    "reasons": {
+      "001_sqs_queue_basic": "cached",
+      "002_sqs_fix_visibility_timeout": "cached",
+      "003_lambda_dynamodb_debug": "cached"
+    }
+  }
 }

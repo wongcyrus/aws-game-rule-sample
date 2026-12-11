@@ -4,7 +4,7 @@
   "task_type": "debug",
   "difficulty": "beginner",
   "estimated_minutes": 15,
-  "setup_seconds_estimate": 35,
+  "setup_seconds_estimate": 21,
   "services": [
     "dynamodb",
     "lambda"
@@ -27,11 +27,13 @@
     "task_type": "cfn_fingerprint",
     "difficulty": "default",
     "estimated_minutes": "default",
-    "setup_seconds_estimate": "default",
+    "setup_seconds_estimate": "live_pytest_junit",
     "services": "cfn_fingerprint",
     "skills": "default",
-    "verification": "default",
-    "updated_at": "2026-12-10T22:13:06Z",
-    "content_sha256": "8c25589671739e0a"
-  }
+    "verification": "live_pytest_junit",
+    "updated_at": "2026-12-11T00:10:25Z",
+    "content_sha256": "8c25589671739e0a",
+    "live_verified_sha256": "8c25589671739e0a"
+  },
+  "verified_at": "2026-12-11T00:10:25Z"
 }

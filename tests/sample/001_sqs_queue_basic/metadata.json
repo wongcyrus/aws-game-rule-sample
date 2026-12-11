@@ -4,7 +4,7 @@
   "task_type": "create",
   "difficulty": "beginner",
   "estimated_minutes": 10,
-  "setup_seconds_estimate": 10,
+  "setup_seconds_estimate": 1,
   "services": [
     "sqs"
   ],
@@ -24,11 +24,13 @@
     "task_type": "cfn_fingerprint",
     "difficulty": "default",
     "estimated_minutes": "default",
-    "setup_seconds_estimate": "default",
+    "setup_seconds_estimate": "live_pytest_junit",
     "services": "cfn_fingerprint",
     "skills": "default",
-    "verification": "default",
-    "updated_at": "2026-12-10T22:13:06Z",
-    "content_sha256": "da1edc004f75da63"
-  }
+    "verification": "live_pytest_junit",
+    "updated_at": "2026-12-11T00:10:25Z",
+    "content_sha256": "da1edc004f75da63",
+    "live_verified_sha256": "da1edc004f75da63"
+  },
+  "verified_at": "2026-12-10T23:58:12Z"
 }
