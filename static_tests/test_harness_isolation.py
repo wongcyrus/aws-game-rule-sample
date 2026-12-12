@@ -408,3 +408,112 @@ def test_session_seed_empty_env_and_report_header(monkeypatch) -> None:
     header = conftest.pytest_report_header(cfg)
     assert any("session-seed=<none>" in line for line in header)
     conftest.reset_harness_state()
+
+
+def test_failure_events_surfaces_deep_create_failed_and_paginates(monkeypatch) -> None:
+    """_failure_events filters before slicing, paginates, prioritizes specific *_FAILED over rollback/cancelled."""
+    sg_reason = (
+        "Value (sg-happy-turing-123) for parameter GroupName is invalid. "
+        "Group names may not be in the format sg-*."
+    )
+    rollback_deletes = [
+        {
+            "LogicalResourceId": f"Res{i}",
+            "ResourceType": "AWS::EC2::Route",
+            "ResourceStatus": "DELETE_COMPLETE" if i % 2 == 0 else "DELETE_IN_PROGRESS",
+        }
+        for i in range(30)
+    ]
+    single_page_events = (
+        rollback_deletes[:28]
+        + [
+            {
+                "LogicalResourceId": "EC2SecurityGroup",
+                "ResourceType": "AWS::EC2::SecurityGroup",
+                "ResourceStatus": "CREATE_FAILED",
+                "ResourceStatusReason": sg_reason,
+            },
+            {
+                "LogicalResourceId": "PrivateSubnet",
+                "ResourceType": "AWS::EC2::Subnet",
+                "ResourceStatus": "CREATE_FAILED",
+                "ResourceStatusReason": "Resource creation cancelled",
+            },
+        ]
+        + rollback_deletes[28:]
+        + [
+            {
+                "LogicalResourceId": "vpc-stack",
+                "ResourceType": "AWS::CloudFormation::Stack",
+                "ResourceStatus": "ROLLBACK_IN_PROGRESS",
+                "ResourceStatusReason": "The following resource(s) failed to create: [EC2SecurityGroup].",
+            },
+            {
+                "LogicalResourceId": "vpc-stack",
+                "ResourceType": "AWS::CloudFormation::Stack",
+                "ResourceStatus": "CREATE_IN_PROGRESS",
+                "ResourceStatusReason": "User Initiated",
+            },
+            {
+                "LogicalResourceId": "AncientResource",
+                "ResourceType": "AWS::SQS::Queue",
+                "ResourceStatus": "CREATE_FAILED",
+                "ResourceStatusReason": "Stale failure from earlier lifecycle",
+            },
+        ]
+    )
+
+    class SinglePageCFN:
+        def create_stack(self, **kwargs):
+            return {"StackId": "id-vpc"}
+
+        def describe_stacks(self, StackName):
+            return {"Stacks": [{"StackStatus": "ROLLBACK_IN_PROGRESS"}]}
+
+        def describe_stack_events(self, StackName):
+            return {"StackEvents": single_page_events}
+
+    events = aws_cfn_helper._failure_events(SinglePageCFN(), "vpc-stack")
+    assert events, "_failure_events must not return [] when CREATE_FAILED is past index 8"
+    assert events[0].startswith("EC2SecurityGroup (AWS::EC2::SecurityGroup): CREATE_FAILED - ")
+    assert sg_reason in events[0]
+    assert all("Resource creation cancelled" not in line for line in events)
+    assert all("AncientResource" not in line for line in events)
+    assert any("ROLLBACK_IN_PROGRESS" in line for line in events[1:])
+
+    monkeypatch.setattr(aws_cfn_helper.boto3, "client", lambda *a, **kw: SinglePageCFN())
+    monkeypatch.setattr(aws_cfn_helper.time, "sleep", lambda _s: None)
+    ok, msg = aws_cfn_helper._deploy_stack(
+        "vpc-stack", "Resources:\n  V:\n    Type: AWS::EC2::VPC\n", region="us-east-1", poll_interval=0.0
+    )
+    assert ok is False
+    assert sg_reason in msg
+
+    pages_called: list[str | None] = []
+
+    class PaginatedCFN:
+        def describe_stack_events(self, StackName, NextToken=None):
+            pages_called.append(NextToken)
+            if NextToken is None:
+                return {"StackEvents": rollback_deletes, "NextToken": "page-2"}
+            return {
+                "StackEvents": [
+                    {
+                        "LogicalResourceId": "vpc-stack",
+                        "ResourceType": "AWS::CloudFormation::Stack",
+                        "ResourceStatus": "ROLLBACK_IN_PROGRESS",
+                        "ResourceStatusReason": "Rollback requested",
+                    },
+                    {
+                        "LogicalResourceId": "EC2SecurityGroup",
+                        "ResourceType": "AWS::EC2::SecurityGroup",
+                        "ResourceStatus": "CREATE_FAILED",
+                        "ResourceStatusReason": sg_reason,
+                    },
+                ]
+            }
+
+    paged = aws_cfn_helper._failure_events(PaginatedCFN(), "vpc-stack")
+    assert pages_called == [None, "page-2"]
+    assert paged[0].startswith("EC2SecurityGroup (AWS::EC2::SecurityGroup): CREATE_FAILED - ")
+    assert sg_reason in paged[0]

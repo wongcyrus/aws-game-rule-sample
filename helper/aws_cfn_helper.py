@@ -83,20 +83,121 @@ def _matching_parameters(
     ]
 
 
-def _failure_events(cfn: Any, stack_name: str, limit: int = 8) -> list[str]:
-    try:
-        events = cfn.describe_stack_events(StackName=stack_name).get("StackEvents", [])
-    except ClientError:
+_CANCELLED_REASON_FRAGMENTS = (
+    "resource creation cancelled",
+    "resource update cancelled",
+    "resource deletion cancelled",
+)
+_STACK_LIFECYCLE_TERMINAL_SUCCESS = frozenset({"CREATE_COMPLETE", "UPDATE_COMPLETE"})
+_STACK_LIFECYCLE_START_STATUSES = frozenset(
+    {"CREATE_IN_PROGRESS", "UPDATE_IN_PROGRESS", "DELETE_IN_PROGRESS"}
+)
+_NOISE_REASONS = frozenset({"resource creation initiated", "user initiated"})
+
+
+def _is_cancelled_reason(reason: str) -> bool:
+    low = reason.lower().strip()
+    if not low:
+        return False
+    return low.startswith("cancelled") or any(frag in low for frag in _CANCELLED_REASON_FRAGMENTS)
+
+
+def _failure_events(
+    cfn: Any,
+    stack_name: str,
+    limit: int = 8,
+    max_events: int = 200,
+) -> list[str]:
+    """Collect and prioritize stack failure events across pages before slicing."""
+    if limit <= 0 or max_events <= 0:
         return []
-    lines: list[str] = []
-    for ev in events[:limit]:
-        status = str(ev.get("ResourceStatus", ""))
-        reason = str(ev.get("ResourceStatusReason", ""))
-        if "FAILED" in status or "ROLLBACK" in status or reason:
-            lines.append(
-                f"{ev.get('LogicalResourceId')} ({ev.get('ResourceType')}): {status} - {reason}"
-            )
-    return lines
+
+    specific_failed_with_reason: list[str] = []
+    specific_failed_no_reason: list[str] = []
+    stack_failed: list[str] = []
+    cancelled_failed: list[str] = []
+    rollback_events: list[str] = []
+    fallback_reasons: list[str] = []
+
+    scanned = 0
+    next_token: str | None = None
+    hit_boundary = False
+
+    while scanned < max_events and not hit_boundary:
+        kwargs: dict[str, Any] = {"StackName": stack_name}
+        if next_token:
+            kwargs["NextToken"] = next_token
+        try:
+            resp = cfn.describe_stack_events(**kwargs) or {}
+        except ClientError:
+            break
+
+        page_events = resp.get("StackEvents") or []
+        if not page_events:
+            break
+
+        for ev in page_events:
+            if scanned >= max_events:
+                break
+            scanned += 1
+
+            status = str(ev.get("ResourceStatus", "") or "")
+            reason = str(ev.get("ResourceStatusReason", "") or "").strip()
+            rtype = str(ev.get("ResourceType", "") or "")
+            lid = str(ev.get("LogicalResourceId", "") or "")
+            is_stack = rtype == "AWS::CloudFormation::Stack"
+
+            if is_stack and (
+                status in _STACK_LIFECYCLE_TERMINAL_SUCCESS
+                or (
+                    status in _STACK_LIFECYCLE_START_STATUSES
+                    and "user initiated" in reason.lower()
+                )
+            ):
+                hit_boundary = True
+                break
+
+            line = f"{lid} ({rtype}): {status} - {reason}"
+            if "FAILED" in status:
+                if is_stack:
+                    stack_failed.append(line)
+                elif _is_cancelled_reason(reason):
+                    cancelled_failed.append(line)
+                elif reason:
+                    specific_failed_with_reason.append(line)
+                else:
+                    specific_failed_no_reason.append(line)
+            elif "ROLLBACK" in status:
+                rollback_events.append(line)
+            elif reason and reason.lower() not in _NOISE_REASONS:
+                fallback_reasons.append(line)
+
+        if len(specific_failed_with_reason) >= limit or hit_boundary:
+            break
+        next_token = resp.get("NextToken")
+        if not next_token:
+            break
+
+    prioritized = (
+        specific_failed_with_reason
+        + specific_failed_no_reason
+        + stack_failed
+        + ([] if specific_failed_with_reason else cancelled_failed)
+        + rollback_events
+    )
+    if not prioritized:
+        prioritized = fallback_reasons
+
+    deduped: list[str] = []
+    seen: set[str] = set()
+    for line in prioritized:
+        if line in seen:
+            continue
+        seen.add(line)
+        deduped.append(line)
+        if len(deduped) >= limit:
+            break
+    return deduped
 
 
 def _deploy_stack(
