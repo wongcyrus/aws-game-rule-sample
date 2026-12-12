@@ -1,6 +1,12 @@
 # Changelog — `aws-game-rule-sample`
 
-All notable changes to the public 12-file stateful AWS sample mission pack and portable CloudFormation pytest harness are documented here.
+All notable changes to the public 13-file stateful AWS sample mission pack and portable CloudFormation pytest harness are documented here.
+
+## [2026-12-12] — Two-Tier `challenge.md` Briefs, Complexity `marks: 20` & 16 Offline Static Tests
+
+### Added & Updated
+- **Two-Tier `challenge.md` + Complexity `marks` (`8f2ebbe`)**: Added high-level `challenge.md` briefs (100% marks Challenge Mode, distinct from step-by-step `instruction.md` `-50%` Detailed Guide) and `marks: 20` in `metadata.json` / `catalog.json` for all 3 sample tasks (`001`, `002`, `003`).
+- **Expanded Static Gate (`8f2ebbe`)**: Extended `static_tests/test_metadata_static.py` to enforce non-empty `challenge.md` (with `{{var}}` coverage and no harness/CFN leakage) and strict even integer `marks >= 2`, bringing `pytest static_tests` to **16 passing offline tests**.
 
 ## [2026-12-11] — Measured Per-Phase Wait Estimates, Mandatory Metadata Static Gate & Idempotent `create` Cleanup
 
