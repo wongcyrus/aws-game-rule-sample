@@ -7,7 +7,7 @@ from typing import Any
 
 import cfnlint
 import cfnlint.decode.cfn_yaml
-from jinja2 import Environment, Template, TemplateSyntaxError
+from jinja2 import Environment, StrictUndefined, TemplateSyntaxError
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -55,8 +55,6 @@ def _dummy_context(session_data: dict[str, Any], raw_text: str) -> dict[str, str
             ctx[key] = rendered.replace("{{", "").replace("}}", "") or f"sample-{key[:20]}"
         else:
             ctx[key] = str(raw)
-    for var_name in _JINJA_VAR_RE.findall(raw_text):
-        ctx.setdefault(var_name, f"sample-{var_name[:20]}")
     return ctx
 
 
@@ -131,15 +129,16 @@ def _validate_single_cfn(cfn_path: Path, session_data: dict[str, Any], *, allow_
         return [] if allow_empty else [f"{cfn_path.name} is empty"]
 
     errors: list[str] = []
+    env = Environment(undefined=StrictUndefined)
     try:
-        Environment().parse(raw_text)
+        env.parse(raw_text)
     except TemplateSyntaxError as exc:
         return [f"{cfn_path.name} Jinja2 syntax error (line {exc.lineno}): {exc.message}"]
 
     errors.extend(_check_portability(cfn_path.name, raw_text, check_iam_role_arn=True))
 
     try:
-        rendered = Template(raw_text).render(**_dummy_context(session_data, raw_text))
+        rendered = env.from_string(raw_text).render(**_dummy_context(session_data, raw_text))
     except Exception as exc:
         return errors + [f"{cfn_path.name} Jinja2 render error: {exc}"]
 
@@ -182,6 +181,22 @@ def test_session_json_valid(task_dir: Path) -> None:
     assert isinstance(data, dict), "session.json must be a JSON object"
     assert "stack_name" in data, "session.json must define stack_name"
     assert "answer_stack_name" in data, "session.json must define answer_stack_name"
+
+    env = Environment(undefined=StrictUndefined)
+    session_helpers = {
+        "random_name": lambda: "sample-name-123",
+        "random_number": lambda a, b: int(a),
+        "student_id": lambda: "std01",
+        "base64_encode": lambda v: "c2FtcGxl",
+        "account_id": "123456789012",
+        "aws_region": "us-east-1",
+        "lab_role_arn": "arn:aws:iam::123456789012:role/LabRole",
+    }
+    for val in data.values():
+        if isinstance(val, str):
+            env.parse(val)
+            env.from_string(val).render(**session_helpers)
+
     portability_errors = _check_portability("session.json", raw, check_iam_role_arn=False)
     assert not portability_errors, "; ".join(portability_errors)
 
@@ -196,6 +211,11 @@ def test_cfn_templates_static(task_dir: Path) -> None:
     errors.extend(
         _validate_single_cfn(task_dir / "answer.cfn.yaml", session_data, allow_empty=False)
     )
+    wrong_answer_path = task_dir / "wrong_answer.cfn.yaml"
+    if wrong_answer_path.exists():
+        errors.extend(
+            _validate_single_cfn(wrong_answer_path, session_data, allow_empty=False)
+        )
     assert not errors, "; ".join(errors)
 
 
