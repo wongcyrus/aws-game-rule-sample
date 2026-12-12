@@ -8,27 +8,49 @@ from typing import Any
 import boto3
 from botocore.exceptions import ClientError
 import cfnlint.decode.cfn_yaml
-from jinja2 import Template
+from jinja2 import Environment, StrictUndefined
 import pytest
 
-_CFN_TAG_SPACING_RE = re.compile(r":!(Ref|GetAtt|Sub|Join|If|Select|Split|Base64)\b")
-_FAILURE_STATUSES = {
-    "CREATE_FAILED",
-    "ROLLBACK_IN_PROGRESS",
-    "ROLLBACK_COMPLETE",
-    "ROLLBACK_FAILED",
-    "DELETE_FAILED",
-    "UPDATE_FAILED",
-    "UPDATE_ROLLBACK_COMPLETE",
-    "UPDATE_ROLLBACK_FAILED",
-}
+_CFN_INTRINSIC_NAMES = (
+    "Ref|GetAtt|Sub|Join|If|Select|Split|Base64|FindInMap|"
+    "GetAZs|ImportValue|Cidr|And|Equals|Not|Or"
+)
+_CFN_TAG_SPACING_RE = re.compile(rf":!({_CFN_INTRINSIC_NAMES})\b")
+_CFN_LIST_TAG_SPACING_RE = re.compile(rf"(^\s*-)!({_CFN_INTRINSIC_NAMES})\b", re.MULTILINE)
+_TRANSIENT_CFN_ERROR_CODES = frozenset(
+    {
+        "Throttling",
+        "ThrottlingException",
+        "RequestLimitExceeded",
+        "TooManyRequestsException",
+    }
+)
+_FAILURE_STATUSES = frozenset(
+    {
+        "CREATE_FAILED",
+        "ROLLBACK_IN_PROGRESS",
+        "ROLLBACK_COMPLETE",
+        "ROLLBACK_FAILED",
+        "DELETE_FAILED",
+        "UPDATE_FAILED",
+        "UPDATE_ROLLBACK_COMPLETE",
+        "UPDATE_ROLLBACK_FAILED",
+    }
+)
 
 
 def render_cfn_template(task_dir: Path, filename: str, json_input: dict[str, str]) -> str:
     """Render a Jinja2 CloudFormation template and normalize intrinsic tag spacing."""
     raw = (task_dir / filename).read_text(encoding="utf-8")
-    rendered = Template(raw).render(**json_input)
-    return _CFN_TAG_SPACING_RE.sub(r": !\1", rendered)
+    env = Environment(undefined=StrictUndefined)
+    rendered = env.from_string(raw).render(**json_input)
+    rendered = _CFN_TAG_SPACING_RE.sub(r": !\1", rendered)
+    return _CFN_LIST_TAG_SPACING_RE.sub(r"\1 !\2", rendered)
+
+
+def _is_transient_cfn_error(exc: ClientError) -> bool:
+    code = str(exc.response.get("Error", {}).get("Code", ""))
+    return code in _TRANSIENT_CFN_ERROR_CODES
 
 
 def _has_resources(template_body: str) -> bool:
@@ -100,7 +122,13 @@ def _deploy_stack(
     deadline = time.monotonic() + timeout_seconds
     last_status = "CREATE_IN_PROGRESS"
     while time.monotonic() < deadline:
-        stacks = cfn.describe_stacks(StackName=stack_name).get("Stacks", [])
+        try:
+            stacks = cfn.describe_stacks(StackName=stack_name).get("Stacks", [])
+        except ClientError as exc:
+            if _is_transient_cfn_error(exc):
+                time.sleep(poll_interval)
+                continue
+            return False, f"DescribeStacks failed during creation: {exc}"
         if not stacks:
             return False, f"Stack '{stack_name}' disappeared during creation"
         last_status = str(stacks[0].get("StackStatus", "UNKNOWN"))
@@ -138,7 +166,13 @@ def _update_stack(
     deadline = time.monotonic() + timeout_seconds
     last_status = "UPDATE_IN_PROGRESS"
     while time.monotonic() < deadline:
-        stacks = cfn.describe_stacks(StackName=stack_name).get("Stacks", [])
+        try:
+            stacks = cfn.describe_stacks(StackName=stack_name).get("Stacks", [])
+        except ClientError as exc:
+            if _is_transient_cfn_error(exc):
+                time.sleep(poll_interval)
+                continue
+            return False, f"DescribeStacks failed during update: {exc}"
         if not stacks:
             return False, f"Stack '{stack_name}' disappeared during update"
         last_status = str(stacks[0].get("StackStatus", "UNKNOWN"))
@@ -151,12 +185,25 @@ def _update_stack(
     return False, f"Timed out updating stack '{stack_name}' (last status: {last_status})"
 
 
+def _failed_resource_logical_ids(cfn: Any, stack_name: str) -> list[str]:
+    try:
+        resources = cfn.describe_stack_resources(StackName=stack_name).get("StackResources", [])
+    except ClientError:
+        return []
+    return [
+        str(r["LogicalResourceId"])
+        for r in resources
+        if r.get("ResourceStatus") == "DELETE_FAILED" and r.get("LogicalResourceId")
+    ]
+
+
 def _delete_stack(
     stack_name: str,
     *,
     region: str,
     timeout_seconds: int = 300,
     poll_interval: float = 4.0,
+    retain_on_delete_failed: bool = False,
 ) -> tuple[bool, str]:
     cfn = boto3.client("cloudformation", region_name=region)
     try:
@@ -167,18 +214,62 @@ def _delete_stack(
         return False, f"DeleteStack failed: {exc}"
 
     deadline = time.monotonic() + timeout_seconds
+    retried_plain = False
+    retried_retain = False
+    retained_ids: list[str] = []
+    initial_failure_summary = ""
     while time.monotonic() < deadline:
         try:
             stacks = cfn.describe_stacks(StackName=stack_name).get("Stacks", [])
         except ClientError as exc:
             if "does not exist" in str(exc):
+                if retried_retain:
+                    return (
+                        retain_on_delete_failed,
+                        f"Stack '{stack_name}' DELETE_FAILED (force-removed stack via RetainResources={retained_ids}): {initial_failure_summary}",
+                    )
                 return True, f"Stack '{stack_name}' deleted"
+            if _is_transient_cfn_error(exc):
+                time.sleep(poll_interval)
+                continue
             return False, f"DescribeStacks failed during delete: {exc}"
         if not stacks or stacks[0].get("StackStatus") == "DELETE_COMPLETE":
+            if retried_retain:
+                return (
+                    retain_on_delete_failed,
+                    f"Stack '{stack_name}' DELETE_FAILED (force-removed stack via RetainResources={retained_ids}): {initial_failure_summary}",
+                )
             return True, f"Stack '{stack_name}' deleted"
         if stacks[0].get("StackStatus") == "DELETE_FAILED":
+            if not retried_plain:
+                retried_plain = True
+                time.sleep(min(poll_interval * 2, max(0.0, deadline - time.monotonic())))
+                try:
+                    cfn.delete_stack(StackName=stack_name)
+                except ClientError as exc:
+                    if "does not exist" in str(exc):
+                        return True, f"Stack '{stack_name}' deleted"
+                time.sleep(poll_interval)
+                continue
             events = _failure_events(cfn, stack_name)
-            return False, f"Stack '{stack_name}' DELETE_FAILED: {'; '.join(events[:4])}"
+            failure_summary = "; ".join(events[:4])
+            if not retried_retain:
+                failed_ids = _failed_resource_logical_ids(cfn, stack_name)
+                if failed_ids:
+                    retried_retain = True
+                    retained_ids = failed_ids
+                    initial_failure_summary = failure_summary
+                    try:
+                        cfn.delete_stack(StackName=stack_name, RetainResources=failed_ids)
+                        time.sleep(poll_interval)
+                        continue
+                    except ClientError as exc:
+                        if "does not exist" in str(exc):
+                            return (
+                                retain_on_delete_failed,
+                                f"Stack '{stack_name}' DELETE_FAILED (force-removed stack via RetainResources={retained_ids}): {initial_failure_summary}",
+                            )
+            return False, f"Stack '{stack_name}' DELETE_FAILED: {failure_summary}"
         time.sleep(poll_interval)
     return False, f"Timed out deleting stack '{stack_name}'"
 
@@ -204,8 +295,13 @@ def deploy_setup(json_input: dict[str, str]) -> None:
     assert ok, reason
 
 
-def wait_setup_ready(json_input: dict[str, str]) -> None:
-    """Verify setup stack reached CREATE_COMPLETE when setup.cfn.yaml has resources."""
+def wait_setup_ready(
+    json_input: dict[str, str],
+    *,
+    timeout_seconds: int = 300,
+    poll_interval: float = 4.0,
+) -> None:
+    """Wait for the setup stack to reach CREATE_COMPLETE/UPDATE_COMPLETE when it has resources."""
     task_dir = Path(json_input["task_dir"])
     setup_path = task_dir / "setup.cfn.yaml"
     if not setup_path.exists():
@@ -213,9 +309,30 @@ def wait_setup_ready(json_input: dict[str, str]) -> None:
     body = render_cfn_template(task_dir, "setup.cfn.yaml", json_input)
     if not _has_resources(body):
         return
+    stack_name = json_input["stack_name"]
     cfn = boto3.client("cloudformation", region_name=json_input.get("aws_region", "us-east-1"))
-    stacks = cfn.describe_stacks(StackName=json_input["stack_name"]).get("Stacks", [])
-    assert stacks and stacks[0]["StackStatus"] in {"CREATE_COMPLETE", "UPDATE_COMPLETE"}
+    deadline = time.monotonic() + timeout_seconds
+    last_status = "UNKNOWN"
+    while time.monotonic() < deadline:
+        try:
+            stacks = cfn.describe_stacks(StackName=stack_name).get("Stacks", [])
+        except ClientError as exc:
+            if _is_transient_cfn_error(exc):
+                time.sleep(poll_interval)
+                continue
+            raise AssertionError(f"Setup stack '{stack_name}' not ready: {exc}") from exc
+        if not stacks:
+            raise AssertionError(f"Setup stack '{stack_name}' was not found")
+        last_status = str(stacks[0].get("StackStatus", "UNKNOWN"))
+        if last_status in {"CREATE_COMPLETE", "UPDATE_COMPLETE"}:
+            return
+        if last_status in _FAILURE_STATUSES:
+            events = _failure_events(cfn, stack_name)
+            raise AssertionError(
+                f"Setup stack '{stack_name}' failed ({last_status}): {'; '.join(events[:4])}"
+            )
+        time.sleep(poll_interval)
+    raise AssertionError(f"Timed out waiting for setup stack '{stack_name}' (last status: {last_status})")
 
 
 def deploy_answer(json_input: dict[str, str], *, update_setup: bool = False) -> None:
@@ -255,10 +372,12 @@ def delete_task_stacks(json_input: dict[str, str]) -> None:
     """Delete answer and setup CloudFormation stacks for the current task."""
     region = json_input.get("aws_region", "us-east-1")
     errors: list[str] = []
+    seen: set[str] = set()
     for key in ("answer_stack_name", "stack_name"):
-        stack_name = json_input.get(key)
-        if not stack_name:
+        stack_name = (json_input.get(key) or "").strip()
+        if not stack_name or stack_name in seen:
             continue
+        seen.add(stack_name)
         ok, msg = _delete_stack(stack_name, region=region)
         if not ok:
             errors.append(msg)

@@ -11,7 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 TASK_DIRS = sorted(
     p
     for p in (REPO_ROOT / "tests").glob("*/*")
-    if p.is_dir() and not p.name.startswith(("_", "."))
+    if p.is_dir() and not p.name.startswith(("_", ".")) and (p / "session.json").exists()
 )
 
 _JINJA_FUNC_RE = re.compile(r"\{\{\s*([a-zA-Z0-9_]+)\([^)]*\)\s*\}\}")
